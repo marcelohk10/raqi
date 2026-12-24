@@ -1,0 +1,11 @@
+{
+  "name": "Raqi — Jogos",
+  "short_name": "Raqi",
+  "description": "Três aventuras do pirata hacker Raqi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081621",
+  "theme_color": "#102943",
+  "icons": [{"src": "assets/raqi-oficial.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}]
+}

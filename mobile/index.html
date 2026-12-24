@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piratinha | Jogos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#102943"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#183f59,#081621 75%);color:#f9f1d7;font:1rem system-ui,sans-serif}
+main{width:min(100%,460px)}
+h1{font-size:clamp(2.5rem,10vw,4rem);line-height:1;margin:0 0 16px;color:#ffe0a0}
+p{color:#cadae1;margin:0 0 24px}
+nav{display:grid;gap:12px}
+a{display:block;padding:16px 18px;background:#142c3d;border:1px solid #52768c;border-radius:14px;color:inherit;text-decoration:none;font-weight:750}
+a span{display:block;color:#cadae1;font-weight:450;font-size:.9rem;margin-top:4px}
+a:focus-visible,a:hover,.download:focus-visible{outline:2px solid #ffe0a0;outline-offset:3px}
+.download{display:block;width:100%;margin-top:24px;cursor:pointer;font:750 1rem system-ui;background:linear-gradient(135deg,#227fa3,#164d78);border-color:#83d6e7;text-align:center}
+.download span{color:#e8f6fb}
+</style>
+</head>
+<body>
+<main>
+<h1>Piratinha</h1>
+<p>Escolha um jogo. Se quiser mais espaço para os controles, vire o celular de lado.</p>
+<nav aria-label="Escolher jogo">
+<a href="piratinha-hacker.html">Piratinha Hacker<span>Corra, pule e hackeie o firewall.</span></a>
+<a href="ilhas-do-glitch.html">RAQI · Ilhas do Glitch<span>Explore as ilhas e liberte os amigos.</span></a>
+<a href="hacker-dos-ceus.html">Piratinha 3D · Hacker dos Céus<span>Resgate os filhotes e enfrente o Kraken.</span></a>
+</nav>
+<button class="download" id="install" type="button">⬇️ Instalar app<span>Os três jogos ficam disponíveis sem internet</span></button>
+<p id="install-status" role="status" style="font-size:.85rem;margin:12px 2px 0"></p>
+</main>
+<script>
+let installPrompt;
+const installButton = document.querySelector("#install");
+const installStatus = document.querySelector("#install-status");
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  installStatus.textContent = "Pronto para instalar.";
+});
+
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installStatus.textContent = "Raqi instalado neste aparelho.";
+});
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      installStatus.textContent = installPrompt
+        ? "Pronto para instalar."
+        : "Jogos preparados para funcionar offline. Use a opção Instalar do navegador.";
+    })
+    .catch(() => {
+      installStatus.textContent = "Não foi possível preparar os jogos para uso offline.";
+    });
+} else {
+  installStatus.textContent = "Para instalar, abra no próprio computador pelo endereço localhost ou use um site HTTPS.";
+}
+
+installButton.addEventListener("click", async () => {
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = null;
+    await prompt.prompt();
+    const choice = await prompt.userChoice;
+    installStatus.textContent = choice.outcome === "accepted"
+      ? "Instalação iniciada."
+      : "Você pode instalar depois pelo menu do navegador.";
+    return;
+  }
+  installStatus.textContent = window.isSecureContext
+    ? "Use a opção Instalar app no menu do navegador."
+    : "Abra no próprio computador pelo endereço localhost ou use um site HTTPS para instalar.";
+});
+</script>
+</body>
+</html>
